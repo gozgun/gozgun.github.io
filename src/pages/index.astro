@@ -1,10 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import ComingSoon from '../components/ComingSoon.astro';
+import NoteList from '../components/NoteList.astro';
+import { getNotes } from '../lib/notes';
 import ShelfObject from '../components/ShelfObject.astro';
 import Contact from '../components/Contact.astro';
 import { books, products, podcasts, shelfColors } from '../data/shelf';
+
+const notes = (await getNotes()).slice(0, 2);
 
 const now = [
   'Shipping a calmer way to create lessons',
@@ -24,8 +27,11 @@ const now = [
     </section>
 
     <section class="section">
-      <div class="section-head"><h2 class="section-title">Field notes</h2></div>
-      <ComingSoon />
+      <div class="section-head">
+        <h2 class="section-title">Field notes</h2>
+        <a href="/field-notes/">All field notes →</a>
+      </div>
+      <NoteList notes={notes} />
     </section>
 
     <section class="section">
