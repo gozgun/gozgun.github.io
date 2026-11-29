@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import { render } from 'astro:content';
+import { getNotes, formatDate } from '../../lib/notes';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+---
+<Base title={note.data.title} description={note.data.description}>
+  <article class="wrap post">
+    <a class="back" href="/field-notes/">← Field notes</a>
+    <header>
+      <p class="date">{formatDate(note.data.date)}</p>
+      <h1>{note.data.title}</h1>
+      <p class="lede">{note.data.description}</p>
+    </header>
+    <div class="prose"><Content /></div>
+    <footer class="end">
+      <a href="/field-notes/">← More field notes</a>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .post { max-width: 720px; padding-top: 48px; padding-bottom: 120px; }
+  .back { font-size: 15px; font-weight: 500; text-decoration: none; }
+  header { padding: 32px 0 36px; border-bottom: 1px solid var(--line); margin-bottom: 36px; }
+  .date { margin: 0 0 12px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  h1 { font-size: 48px; line-height: 1.1; }
+  .lede { margin: 18px 0 0; font-family: var(--display); font-weight: 500; letter-spacing: -0.01em; font-size: 21px; line-height: 1.45; color: var(--ink-2); }
+  .prose { font-size: 18px; line-height: 1.7; color: var(--ink); }
+  .prose :global(h2) { font-size: 28px; margin: 48px 0 14px; }
+  .prose :global(p) { margin: 0 0 20px; }
+  .prose :global(ul), .prose :global(ol) { margin: 0 0 22px; padding-left: 22px; }
+  .prose :global(li) { margin-bottom: 10px; }
+  .prose :global(strong) { font-weight: 600; }
+  .prose :global(code) { font-size: 0.88em; padding: 2px 6px; border-radius: 6px; background: var(--tint); }
+  .prose :global(pre) { margin: 0 0 24px; padding: 20px 22px; border-radius: 14px; overflow-x: auto; font-size: 14px; line-height: 1.55; border: 1px solid var(--line); }
+  .prose :global(pre code) { padding: 0; background: none; font-size: inherit; }
+  .end { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .end a { font-weight: 500; text-decoration: none; }
+  @media (max-width: 760px) {
+    .post { padding-top: 24px; }
+    h1 { font-size: 34px; }
+    .lede { font-size: 19px; }
+    .prose { font-size: 17px; }
+  }
+</style>
